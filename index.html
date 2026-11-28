@@ -800,7 +800,9 @@ void main() {
         body: JSON.stringify({ name: form.elements.name.value.trim(), contact: form.contact.value.trim(), service: form.service.value, message: form.message.value.trim(),
           _subject: 'New project enquiry: ' + form.elements.name.value.trim(), _template: 'table', _captcha: 'false', _honey: form._honey.value })
       });
-      if (!r.ok) throw 0;
+      /* FormSubmit answers 200 even when it did not send (form not activated yet, or rejected): trust only success:true */
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || String(j.success) !== 'true') throw 0;
       msg.textContent = 'Thanks! I\'ll get back to you within a day.'; form.reset();
     } catch {
       msg.innerHTML = 'Couldn\'t send right now. <a href="https://wa.me/918762290104">Message me on WhatsApp</a> instead.';
