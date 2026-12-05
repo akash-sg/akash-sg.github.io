@@ -227,7 +227,7 @@
   @media (min-width: 700px) { .marks { grid-template-columns: repeat(6, 1fr); } }
 
   /* footer: lit panel, contact corners, giant scrolling name (reference) */
-  .foot { position: relative; margin: 0 var(--gut) clamp(6rem, 12vh, 7.5rem); border-radius: 0; overflow: clip; background: radial-gradient(70% 80% at 50% 105%, #2546C4 0%, #13235F 40%, #121212 80%); min-height: min(92svh, 860px); display: grid; grid-template-rows: auto 1fr auto auto; grid-template-columns: minmax(0, 1fr); /* stops the long marquee line widening the grid */ }
+  .foot { position: relative; margin: 0 var(--gut) clamp(6rem, 12vh, 7.5rem); border-radius: 0; overflow: clip; background: radial-gradient(70% 80% at 50% 105%, #2546C4 0%, #13235F 40%, #121212 80%); min-height: min(92svh, 860px); display: grid; grid-template-rows: auto 1fr auto auto auto; grid-template-columns: minmax(0, 1fr); /* stops the long marquee line widening the grid */ }
   .foot-top { display: flex; justify-content: space-between; padding: 1.6rem clamp(1rem, 2.6vw, 2.2rem); }
   .foot-mid { display: grid; place-items: center; text-align: center; padding: 1rem; }
   .foot-mid .huge { font-size: clamp(2.4rem, 7.4vw, 7rem); }
@@ -237,6 +237,7 @@
   .foot-ways a { display: grid; gap: 0.15rem; text-transform: uppercase; font-size: clamp(0.95rem, 1.25vw, 1.15rem); font-weight: 500; }
   .foot-ways a small { color: var(--soft); font-size: clamp(0.95rem, 1.1vw, 1.05rem); }
   .foot-ways a:hover span { color: var(--blue-hot); }
+  .copy { margin: 0; padding: 1rem clamp(1rem, 2.6vw, 2.2rem) 0; font-size: 0.85rem; color: var(--soft); }
   .marquee { overflow: clip; white-space: nowrap; padding: 0.4rem 0 0; }
   .marquee .track { display: inline-block; font-size: clamp(2.2rem, 5.6vw, 5.6rem); line-height: 0.92; text-transform: uppercase; letter-spacing: -0.04em; animation: slide 55s linear infinite; }
   .marquee .box { margin: 0 0.35em; vertical-align: 0.12em; }
@@ -407,6 +408,7 @@
       </div>
     </div>
     <!-- what I do, scrolling; the list is written once and repeated by the script for a seamless loop -->
+    <p class="copy">© <span id="yr">2026</span> Akash S G. All rights reserved.</p>
     <div class="marquee" aria-hidden="true"><div class="track" id="mq" data-words="Websites|SEO|Google Business|Online stores|Booking systems|WhatsApp automation|Web apps|Reels|Content|Posters|Logos|Branding|Photography|Ads"></div></div>
   </footer>
 
@@ -768,6 +770,7 @@ void main() {
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   /* footer keywords: written once in data-words, doubled so the -50% slide loops seamlessly */
+  $('#yr').textContent = new Date().getFullYear();   /* copyright year stays current */
   const mq = $('#mq'), mqHTML = mq.dataset.words.split('|').map(w => oHTML(w) + '<span class="box"></span>').join('');
   mq.innerHTML = mqHTML + mqHTML;
 
