@@ -51,9 +51,13 @@
   .fields [name=text] { font-size: clamp(1.5rem, 2.2vw, 2rem); line-height: 1.3; }
   ::placeholder { color: var(--muted); opacity: 0.75; }
 
-  .colours { display: flex; gap: 1.8rem; }
-  .colours label { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; cursor: pointer; }
-  .colours input { appearance: none; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+  .colours { display: flex; flex-wrap: wrap; gap: 1rem clamp(1rem, 3vw, 2.2rem); }
+  .colours div { display: flex; align-items: center; gap: 0.7rem; }
+  .colours label { display: grid; color: var(--muted); font-size: 0.95rem; }
+  .colours [type=color] { appearance: none; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+  .hex { width: 6.2rem; min-height: 36px; padding: 0.2rem 0; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: transparent; color: var(--ink); font: 400 1.1rem/1.3 "General Sans", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  .hex:focus { outline: none; border-color: var(--ink); box-shadow: 0 1px 0 var(--ink); }
+  .hex[aria-invalid=true] { border-bottom-style: dashed; border-color: var(--ink); }
   ::-webkit-color-swatch-wrapper { padding: 0; }
   ::-webkit-color-swatch { border: 1px solid var(--rule); border-radius: 50%; }
   ::-moz-color-swatch { border: 1px solid var(--rule); border-radius: 50%; }
@@ -113,8 +117,8 @@
     </div>
 
     <div class="colours">
-      <label><input type="color" id="fg" name="fg" value="#111213">Code</label>
-      <label><input type="color" id="bg" name="bg" value="#ffffff">Background</label>
+      <div><input type="color" id="fg" name="fg" value="#111213" aria-label="Pick the code colour"><label>Code<input class="hex" data-for-colour="fg" value="#111213" aria-describedby="msg" autocapitalize="none" spellcheck="false"></label></div>
+      <div><input type="color" id="bg" name="bg" value="#ffffff" aria-label="Pick the background colour"><label>Background<input class="hex" data-for-colour="bg" value="#ffffff" aria-describedby="msg" autocapitalize="none" spellcheck="false"></label></div>
     </div>
   </main>
 
@@ -133,7 +137,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
 <script>
-const $ = id => document.getElementById(id), form = $('f');
+const $ = id => document.getElementById(id), form = $('f'), hexes = [...document.querySelectorAll('.hex')];
 
 // Each type returns { data } to encode, or { ask } saying what is still missing.
 const build = {
@@ -226,6 +230,8 @@ function draw() {
     $('code').append(p);
   }
   $('code').style.background = now ? now.bg : '';   // the whole half becomes the code's paper
+  if (hexes.some(h => h.ariaInvalid === 'true')) warn = 'Use a colour code like #1a73e8 or #fff.';
+  hexes.forEach(h => { if (h !== document.activeElement && h.ariaInvalid !== 'true') h.value = $(h.dataset.forColour).value; });
   if ($('msg').textContent !== warn) $('msg').textContent = warn;
   ['png', 'svg', 'copy'].forEach(id => $(id).disabled = !now);
 }
@@ -236,6 +242,18 @@ function save(blob, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+// typed colour codes: #1a73e8, 1a73e8, #fff or fff
+const toHex = t => {
+  const m = t.trim().match(/^#?([\da-f]{3}|[\da-f]{6})$/i)?.[1].toLowerCase();
+  return m && '#' + (m.length === 3 ? m.replace(/./g, '$&$&') : m);
+};
+hexes.forEach(h => {
+  const pick = $(h.dataset.forColour);
+  h.addEventListener('input', () => { const c = toHex(h.value); if (c) { pick.value = c; h.ariaInvalid = 'false'; } });
+  h.addEventListener('change', () => { h.ariaInvalid = String(!toHex(h.value)); draw(); });   // complain only once they leave the field
+  h.addEventListener('blur', draw);   // shows the full #rrggbb form
+  pick.addEventListener('input', () => { h.ariaInvalid = 'false'; });
+});
 form.addEventListener('input', draw);
 form.addEventListener('submit', e => e.preventDefault());
 $('svg').onclick = () => save(new Blob([toSvg(now)], { type: 'image/svg+xml' }), 'qr-code.svg');
@@ -252,6 +270,7 @@ draw();
 // self-check: silent unless the formats break
 console.assert(build.link({ text: 'a.com/x' }).data === 'https://a.com/x' && build.link({ text: 'hi there' }).data === 'hi there', 'link');
 console.assert(build.wifi({ ssid: 'a;b', sec: 'WPA', pass: 'p\\"' }).data === 'WIFI:T:WPA;S:a\\;b;P:p\\\\\\";;', 'wifi');
+console.assert(toHex('FFF') === '#ffffff' && toHex(' #1A73e8 ') === '#1a73e8' && !toHex('#12345'), 'hex');
 console.assert(build.upi({ vpa: 'a@b', payee: 'A B', amount: '99.5' }).data === 'upi://pay?pa=a@b&pn=A%20B&am=99.50&cu=INR', 'upi');
 </script>
 <script data-goatcounter="https://akash-sg.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

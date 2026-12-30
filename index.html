@@ -96,7 +96,7 @@
   .roll .b .ch { translate: 0 105%; }
   a:hover .roll .a .ch, a:focus-visible .roll .a .ch { translate: 0 -105%; }
   a:hover .roll .b .ch, a:focus-visible .roll .b .ch { translate: 0 0; }
-  .menu .ways { margin-top: 2.6rem; display: flex; gap: 1.6rem; justify-content: center; }
+  .menu .ways { margin-top: 2.6rem; display: flex; gap: 0.8rem 1.6rem; flex-wrap: wrap; justify-content: center; }
   .menu .ways a { font-size: 1rem; letter-spacing: 0; color: var(--soft); }
   .menu .ways a:hover { color: var(--ink); }
 
@@ -232,7 +232,7 @@
   .foot-mid { display: grid; place-items: center; text-align: center; padding: 1rem; }
   .foot-mid .huge { font-size: clamp(2.4rem, 7.4vw, 7rem); }
   .foot-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; padding: 0 clamp(1rem, 2.6vw, 2.2rem) 1.6rem; border-bottom: 1px solid var(--line); margin: 0 clamp(1rem, 2.6vw, 2.2rem); padding-inline: 0; }
-  .foot-ways div { display: grid; gap: 1.1rem; }
+  .foot-ways div { display: grid; align-content: start; gap: 1.1rem; }
   .foot-ways div:last-child { text-align: right; }
   .foot-ways a { display: grid; gap: 0.15rem; text-transform: uppercase; font-size: clamp(0.95rem, 1.25vw, 1.15rem); font-weight: 500; }
   .foot-ways a small { color: var(--soft); font-size: clamp(0.95rem, 1.1vw, 1.05rem); }
@@ -253,6 +253,12 @@
   .foot-cta { margin-top: clamp(1.4rem, 3.5vh, 2.4rem); border: 0; cursor: pointer; font-family: var(--sans); }
   .lead-dlg { width: min(92vw, 40rem); max-height: 92svh; overflow: auto; padding: clamp(1.2rem, 3vw, 2rem); border: 1px solid #FFFFFF2E; border-radius: 0; color: var(--ink); /* frosted glass panel */ background: linear-gradient(150deg, #FFFFFF1C 0%, #FFFFFF08 40%, #2F5BFF1A 100%), #12121266; -webkit-backdrop-filter: blur(26px) saturate(160%); backdrop-filter: blur(26px) saturate(160%); box-shadow: inset 0 1px 0 #FFFFFF26, 0 40px 90px -30px #000000CC; }
   .lead-dlg::backdrop { background: #0B0B0B66; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+  .tools { list-style: none; margin: 1.2rem 0 0; padding: 0; }
+  .tools a { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0.25rem 1rem; padding: 1.1rem 0; border-top: 1px solid #FFFFFF26; }
+  .tools b { font-weight: 500; font-size: clamp(1.3rem, 2.4vw, 1.7rem); line-height: 1.15; text-transform: uppercase; letter-spacing: -0.02em; transition: color 0.3s; }
+  .tools a:hover b { color: var(--blue-hot); }
+  .tools small { font-size: 0.95rem; color: #B5B0A8; }
+  .tools span { grid-column: 1 / -1; max-width: 46ch; color: #B5B0A8; }
   .lead { display: grid; gap: 1rem; }
   .lead-head { display: flex; justify-content: space-between; align-items: center; }
   .lead-head h2 { margin: 0; color: var(--blue-hot); }
@@ -300,7 +306,7 @@
   <a href="#work" data-roll>Work</a>
   <a href="#also" data-roll>Content</a>
   <a href="#contact" data-roll>Contact</a>
-  <div class="ways"><a href="https://wa.me/918762290104">WhatsApp</a><a href="mailto:akash.s.gangolli@gmail.com">Mail</a><a href="https://instagram.com/akash_sg" target="_blank" rel="noopener">Instagram</a></div>
+  <div class="ways"><a href="https://wa.me/918762290104">WhatsApp</a><a href="mailto:akash.s.gangolli@gmail.com">Mail</a><a href="https://instagram.com/akash_sg" target="_blank" rel="noopener">Instagram</a><a href="#tools" role="button" aria-haspopup="dialog">Tools</a></div>
 </nav>
 
 <main id="top">
@@ -405,6 +411,7 @@
       <div>
         <a href="https://instagram.com/akash_sg" target="_blank" rel="noopener"><span>Instagram</span><small>@akash_sg</small></a>
         <a href="https://github.com/akash-sg" target="_blank" rel="noopener"><span>GitHub</span><small>akash-sg</small></a>
+        <a href="#tools" role="button" aria-haspopup="dialog"><span>Tools</span><small>Free to use</small></a>
       </div>
     </div>
     <!-- what I do, scrolling; the list is written once and repeated by the script for a seamless loop -->
@@ -426,6 +433,16 @@
   </dialog>
 
   <!-- project form: opens when the footer is tapped. Sent by FormSubmit to my mail; _honey is the spam trap -->
+  <!-- free tools: to add one, copy a line and change the link, name, note and words -->
+  <dialog class="lead-dlg" id="toolsDlg" aria-labelledby="toolsTitle">
+    <div class="lead-head"><h2 class="lbl" id="toolsTitle">Free tools</h2><button type="button" class="lead-x" data-close aria-label="Close">✕</button></div>
+    <ul class="tools">
+      <li><a href="qr/" target="_blank" rel="noopener"><b>QR codes</b><small>In your browser</small><span>Make a QR code for a link, WhatsApp, Wi-Fi or UPI. It never expires.</span></a></li>
+      <li><a href="localboard/" target="_blank" rel="noopener"><b>Localboard</b><small>In your browser</small><span>A whiteboard to draw on and share by link, with no account.</span></a></li>
+      <li><a href="https://github.com/akash-sg/grabbit" target="_blank" rel="noopener"><b>Grabbit</b><small>Windows app</small><span>Paste a link and save the video or audio to your PC.</span></a></li>
+      <li><a href="https://github.com/akash-sg/markback" target="_blank" rel="noopener"><b>Markback</b><small>For Claude Code</small><span>Mark up a website you are building and send the notes to Claude to fix.</span></a></li>
+    </ul>
+  </dialog>
   <dialog class="lead-dlg" id="leadDlg" aria-labelledby="leadTitle">
     <form class="lead" id="lead" novalidate>
       <div class="lead-head"><h2 class="lbl" id="leadTitle">Start a project</h2><button type="button" class="lead-x" id="leadClose" aria-label="Close">✕</button></div>
@@ -785,6 +802,16 @@ void main() {
   svc.addEventListener('click', e => { if (e.target === svc) svc.close(); });
   svc.addEventListener('close', () => { if (lenis && !dlg.open) lenis.start(); });
   $('#svcStart').addEventListener('click', () => { svc.close(); openLead(); });
+  const tools = $('#toolsDlg');
+  const openTools = () => { setMenu(false); tools.showModal(); if (lenis) lenis.stop(); };
+  $$('a[href="#tools"]').forEach(a => {
+    a.addEventListener('click', e => { e.preventDefault(); openTools(); });
+    a.addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); openTools(); } });
+  });
+  tools.querySelector('[data-close]').addEventListener('click', () => tools.close());
+  tools.addEventListener('click', e => { if (e.target === tools) tools.close(); });
+  tools.addEventListener('close', () => { if (lenis) lenis.start(); });
+  if (location.hash === '#tools') openTools();   /* akash-sg.github.io/#tools opens the list, so it can be shared */
   $('.foot').addEventListener('click', e => { if (!e.target.closest('a')) openLead(); });
   $('#leadClose').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });   /* tap outside the panel closes */
