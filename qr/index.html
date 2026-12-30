@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Free QR code generator — Akash S G</title>
+<meta name="description" content="Make a static QR code for a link, WhatsApp chat, Wi-Fi or UPI payment. Free, no sign-up, never expires. Download as PNG or SVG.">
+<link rel="canonical" href="https://akash-sg.github.io/qr/">
+<meta property="og:title" content="Free QR code generator">
+<meta property="og:description" content="Static QR codes for links, WhatsApp, Wi-Fi and UPI. No sign-up, never expires.">
+<meta property="og:url" content="https://akash-sg.github.io/qr/">
+<meta property="og:image" content="https://akash-sg.github.io/img/og.jpg">
+<meta name="theme-color" content="#0B0B0B">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500&display=swap" rel="stylesheet">
+<style>
+  /* colours and type copied from ../index.html */
+  :root {
+    --bg: #0B0B0B; --panel: #141414; --ink: #E7E1D7; --soft: #8E8A83; --line: #E7E1D71F;
+    --blue: #2F5BFF; --blue-hot: #5A7DFF;
+    --sans: "General Sans", "Helvetica Neue", Arial, sans-serif;
+    --gut: clamp(1rem, 3.4vw, 3rem);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { background: var(--bg); color-scheme: dark; -webkit-text-size-adjust: 100%; }
+  body { margin: 0 auto; max-width: 100rem; padding: 0 var(--gut); color: var(--ink); font: 400 1rem/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  a:hover { color: var(--blue-hot); }
+  ::selection { background: var(--blue); color: #fff; }
+  :focus-visible { outline: 2px solid var(--blue-hot); outline-offset: 3px; }
+
+  .top, .end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 2rem; font-weight: 500; text-transform: uppercase; }
+  .top a, .end a { display: inline-flex; align-items: center; min-height: 48px; }
+  .top { padding-top: 1rem; }
+  .end { margin-top: clamp(3rem, 7vw, 6rem); padding: 1rem 0 1.6rem; border-top: 1px solid var(--line); align-items: center; }
+  h1 { margin: clamp(1.6rem, 5vw, 4rem) 0 0; font-weight: 500; font-size: clamp(2.9rem, 8vw, 7.8rem); line-height: 0.9; letter-spacing: -0.04em; text-transform: uppercase; }
+  h1 span { white-space: nowrap; }
+  h1 i { display: inline-block; width: 0.15em; height: 0.15em; margin-left: 0.04em; background: var(--blue-hot); }
+  .intro { max-width: 46ch; margin: 1.4rem 0 clamp(2rem, 5vw, 4rem); font-size: clamp(1.1rem, 1.5vw, 1.35rem); line-height: 1.4; color: var(--soft); }
+
+  main { display: grid; gap: 2.4rem; }
+  @media (min-width: 900px) {
+    main { grid-template-columns: 1.1fr 1fr; gap: 4vw; align-items: start; }
+    .out { position: sticky; top: 1.5rem; }
+  }
+
+  form, fieldset { display: grid; gap: 1.3rem; align-content: start; min-width: 0; }
+  fieldset { margin: 0; padding: 0; border: 0; }
+  legend { padding: 0; margin-bottom: 0.45rem; }
+  legend, .field label { font-size: 0.95rem; font-weight: 500; text-transform: uppercase; color: var(--soft); }
+  .field { display: grid; gap: 0.45rem; }
+  .field input:not([type=color]), .field select, .field textarea { width: 100%; min-height: 52px; padding: 0.85rem 0.9rem; font: 500 1.05rem/1.4 var(--sans); color: var(--ink); background: var(--panel); border: 1px solid #77736C; border-radius: 0; }
+  .field textarea { min-height: 8rem; resize: vertical; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  .types { grid-template-columns: repeat(4, 1fr); gap: 0; }
+  .types legend { grid-column: 1 / -1; }
+  .types label { position: relative; display: grid; place-items: center; min-height: 52px; border: 1px solid #77736C; margin-left: -1px; font-weight: 500; text-transform: uppercase; cursor: pointer; }
+  .types label:first-of-type { margin-left: 0; }
+  .types input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .types label:hover { color: var(--blue-hot); }
+  .types label:has(:checked) { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .types label:has(:focus-visible) { outline: 2px solid var(--blue-hot); outline-offset: 3px; z-index: 1; }
+  @media (max-width: 500px) { .types { grid-template-columns: 1fr 1fr; } .types label { margin: 0 0 -1px -1px; } .types label:nth-of-type(odd) { margin-left: 0; } }
+  .field input[type=color] { width: 100%; height: 52px; padding: 4px; background: var(--panel); border: 1px solid #77736C; border-radius: 0; cursor: pointer; }
+
+  .code { display: grid; place-items: center; aspect-ratio: 1; max-width: 32rem; background: var(--panel); border: 1px solid var(--line); }
+  .code svg { display: block; width: 100%; height: 100%; }
+  .code p { margin: 0; padding: 2rem; max-width: 26ch; text-align: center; color: var(--soft); }
+  .raw { max-width: 32rem; margin: 0.8rem 0 0; max-height: 4.5em; overflow: auto; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 0.95rem; color: var(--soft); }
+  .msg { max-width: 32rem; min-height: 1.5em; margin: 0.6rem 0; }
+  .acts { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+  .btn { min-height: 52px; padding: 0 1.3rem; border: 1px solid var(--blue); border-radius: 0; background: var(--blue); color: #fff; font: 400 1rem var(--sans); text-transform: uppercase; cursor: pointer; }
+  .btn.line { background: transparent; border-color: #77736C; color: var(--ink); }
+  .btn:hover { background: var(--blue-hot); border-color: var(--blue-hot); color: #fff; }
+  .btn:disabled { background: transparent; border-color: var(--line); color: var(--soft); cursor: not-allowed; }
+</style>
+</head>
+<body>
+<header class="top"><a href="../">Akash S G</a></header>
+
+<h1>QR code <span>generator<i aria-hidden="true"></i></span></h1>
+<p class="intro">These are static codes: the content is inside the code itself, so it never expires. What you type stays in your browser.</p>
+
+<main>
+  <form id="f" autocomplete="off">
+    <fieldset class="types">
+      <legend>What should it open?</legend>
+      <label><input type="radio" name="type" value="link" checked>Link</label>
+      <label><input type="radio" name="type" value="chat">WhatsApp</label>
+      <label><input type="radio" name="type" value="wifi">Wi-Fi</label>
+      <label><input type="radio" name="type" value="upi">UPI</label>
+    </fieldset>
+
+    <fieldset data-for="link" aria-label="Link or text">
+      <div class="field"><label for="text">Link or any text</label><textarea id="text" name="text" placeholder="yourbusiness.com" autocapitalize="none" spellcheck="false"></textarea></div>
+    </fieldset>
+
+    <fieldset data-for="chat" aria-label="WhatsApp chat" hidden>
+      <div class="field"><label for="phone">WhatsApp number, with country code</label><input id="phone" name="phone" type="tel" value="+91 "></div>
+      <div class="field"><label for="hello">Ready-typed message (optional)</label><textarea id="hello" name="hello" placeholder="Hi, I'd like to book a table."></textarea></div>
+    </fieldset>
+
+    <fieldset data-for="wifi" aria-label="Wi-Fi network" hidden>
+      <div class="field"><label for="ssid">Network name, exactly as shown</label><input id="ssid" name="ssid" autocapitalize="none" spellcheck="false"></div>
+      <div class="field"><label for="sec">Security</label><select id="sec" name="sec"><option value="WPA">WPA / WPA2 / WPA3</option><option value="WEP">WEP (old routers)</option><option value="nopass">No password</option></select></div>
+      <div class="field" id="passField"><label for="pass">Wi-Fi password</label><input id="pass" name="pass" autocapitalize="none" spellcheck="false"></div>
+    </fieldset>
+
+    <fieldset data-for="upi" aria-label="UPI payment" hidden>
+      <div class="field"><label for="vpa">UPI ID</label><input id="vpa" name="vpa" inputmode="email" placeholder="name@bank" autocapitalize="none" spellcheck="false"></div>
+      <div class="field"><label for="payee">Payee name</label><input id="payee" name="payee"></div>
+      <div class="field"><label for="amount">Amount in ₹ (optional, blank lets the payer choose)</label><input id="amount" name="amount" inputmode="decimal"></div>
+    </fieldset>
+
+    <div class="two">
+      <div class="field"><label for="fg">Code colour</label><input type="color" id="fg" name="fg" value="#0b0b0b"></div>
+      <div class="field"><label for="bg">Background</label><input type="color" id="bg" name="bg" value="#ffffff"></div>
+    </div>
+  </form>
+
+  <section class="out" aria-label="Your QR code">
+    <div class="code" id="code"></div>
+    <p class="raw" id="raw"></p>
+    <p class="msg" id="msg" role="status"></p>
+    <div class="acts">
+      <button type="button" class="btn" id="png" disabled>Download PNG</button>
+      <button type="button" class="btn line" id="svg" disabled>Download SVG</button>
+      <button type="button" class="btn line" id="copy" disabled>Copy image</button>
+    </div>
+  </section>
+</main>
+<noscript><p>This page needs JavaScript to draw the code.</p></noscript>
+
+<footer class="end"><span>© Akash S G</span><a href="../#contact">Need a website too?</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
+<script>
+const $ = id => document.getElementById(id), form = $('f');
+
+// Each type returns { data } to encode, or { ask } saying what is still missing.
+const build = {
+  link({ text }) {
+    const t = text.trim();
+    if (!t) return { ask: 'Type a link or some text and the code appears here.' };
+    // a bare domain gets https://, otherwise phones treat it as plain text
+    return { data: /^([a-z\d-]+\.)+[a-z]{2,}([/?#:]\S*)?$/i.test(t) ? 'https://' + t : t };
+  },
+  chat({ phone, hello }) {
+    const n = phone.replace(/\D/g, '').replace(/^00/, '');
+    if (n.length < 8 || n.length > 15) return { ask: 'Enter the full WhatsApp number, starting with the country code.' };
+    return { data: 'https://wa.me/' + n + (hello.trim() ? '?text=' + encodeURIComponent(hello.trim()) : '') };
+  },
+  wifi({ ssid, sec, pass }) {
+    const esc = s => s.replace(/([\\;,:"])/g, '\\$1');
+    if (!ssid) return { ask: 'Enter the network name.' };
+    if (sec === 'nopass') return { data: `WIFI:T:nopass;S:${esc(ssid)};;` };
+    if (!pass) return { ask: 'Enter the Wi-Fi password.' };
+    return { data: `WIFI:T:${sec};S:${esc(ssid)};P:${esc(pass)};;` };
+  },
+  upi({ vpa, payee, amount }) {
+    const id = vpa.trim(), a = amount.trim();
+    if (!/^[\w.-]+@[a-z\d.-]+$/i.test(id)) return { ask: 'Enter a UPI ID like name@bank.' };
+    if (!payee.trim()) return { ask: 'Enter the payee name.' };
+    if (a && !(/^\d+(\.\d{1,2})?$/.test(a) && +a > 0)) return { ask: 'Enter the amount as a number, like 250 or 99.50.' };
+    return { data: `upi://pay?pa=${id}&pn=${encodeURIComponent(payee.trim())}${a ? '&am=' + (+a).toFixed(2) : ''}&cu=INR` };
+  },
+};
+
+// relative luminance (WCAG)
+const lum = hex => [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16) / 255)
+  .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+  .reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+
+const QUIET = 4;   // blank margin the QR standard asks for, in modules
+let now = null;    // { qr, size, fg, bg } currently on screen
+
+function toSvg({ qr, size, fg, bg }) {
+  let d = '';
+  for (let r = 0; r < qr.getModuleCount(); r++)
+    for (let c = 0; c < qr.getModuleCount(); c++)
+      if (qr.isDark(r, c)) d += `M${c + QUIET} ${r + QUIET}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="1024" height="1024" shape-rendering="crispEdges"><path fill="${bg}" d="M0 0h${size}v${size}H0z"/><path fill="${fg}" d="${d}"/></svg>`;
+}
+
+function toPng({ qr, size, fg, bg }) {
+  const px = Math.ceil(1200 / size), cv = document.createElement('canvas'), x = cv.getContext('2d');   // whole pixels per module = sharp edges
+  cv.width = cv.height = size * px;
+  x.fillStyle = bg; x.fillRect(0, 0, cv.width, cv.width);
+  x.fillStyle = fg;
+  for (let r = 0; r < qr.getModuleCount(); r++)
+    for (let c = 0; c < qr.getModuleCount(); c++)
+      if (qr.isDark(r, c)) x.fillRect((c + QUIET) * px, (r + QUIET) * px, px, px);
+  return new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('PNG failed')), 'image/png'));
+}
+
+function draw() {
+  const v = Object.fromEntries(new FormData(form));
+  form.querySelectorAll('[data-for]').forEach(s => s.hidden = s.dataset.for !== v.type);
+  $('passField').hidden = v.sec === 'nopass';
+  now = null;
+  let { data, ask } = build[v.type](v), warn = '';
+  if (!window.qrcode) ask = 'The QR library did not load. Check your connection and refresh.';
+  if (!ask) try {
+    qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+    const qr = qrcode(0, 'M');
+    qr.addData(data); qr.make();
+    now = { qr, size: qr.getModuleCount() + QUIET * 2, fg: v.fg, bg: v.bg };
+    const f = lum(v.fg), b = lum(v.bg);
+    if (f >= b) warn = 'Many scanners need a dark code on a light background. Swap the colours.';
+    else if ((b + 0.05) / (f + 0.05) < 4) warn = 'These colours are too close to scan reliably. Make the code darker.';
+    else if (now.size > 85) warn = 'This is a dense code. Print it large, or shorten the text.';
+  } catch { ask = 'That is too long for one QR code. Shorten it.'; }
+
+  if (now) {
+    $('code').innerHTML = toSvg(now);   // only numbers and colour-picker hex values go in
+    $('code').firstChild.setAttribute('role', 'img');
+    $('code').firstChild.setAttribute('aria-label', 'QR code');
+  } else {
+    const p = document.createElement('p');
+    p.textContent = ask;
+    $('code').replaceChildren(p);
+  }
+  $('raw').textContent = now ? data : '';
+  if ($('msg').textContent !== warn) $('msg').textContent = warn;
+  ['png', 'svg', 'copy'].forEach(id => $(id).disabled = !now);
+}
+
+function save(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+form.addEventListener('input', draw);
+form.addEventListener('submit', e => e.preventDefault());
+$('svg').onclick = () => save(new Blob([toSvg(now)], { type: 'image/svg+xml' }), 'qr-code.svg');
+$('png').onclick = async () => save(await toPng(now), 'qr-code.png');
+$('copy').hidden = !(window.ClipboardItem && navigator.clipboard?.write);
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': toPng(now) })]);
+    $('msg').textContent = 'Copied.';
+  } catch { $('msg').textContent = 'Copying was blocked. Use Download PNG.'; }
+};
+draw();
+
+// self-check: silent unless the formats break
+console.assert(build.link({ text: 'a.com/x' }).data === 'https://a.com/x' && build.link({ text: 'hi there' }).data === 'hi there', 'link');
+console.assert(build.wifi({ ssid: 'a;b', sec: 'WPA', pass: 'p\\"' }).data === 'WIFI:T:WPA;S:a\\;b;P:p\\\\\\";;', 'wifi');
+console.assert(build.upi({ vpa: 'a@b', payee: 'A B', amount: '99.5' }).data === 'upi://pay?pa=a@b&pn=A%20B&am=99.50&cu=INR', 'upi');
+</script>
+<script data-goatcounter="https://akash-sg.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
