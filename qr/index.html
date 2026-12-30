@@ -10,88 +10,81 @@
 <meta property="og:description" content="Static QR codes for links, WhatsApp, Wi-Fi and UPI. No sign-up, never expires.">
 <meta property="og:url" content="https://akash-sg.github.io/qr/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500&display=swap" rel="stylesheet">
 <style>
-  /* colours and controls copied from Localboard (src/style.css) so the two tools look alike */
-  :root {
-    --bg: #fff; --surface: #f4f4f8; --text: #1b1b1f; --muted: #6b6b76; --line: #e4e4ec;
-    --accent: #111114; --on-accent: #fff; --field: #8a8a96; --shadow: 0 2px 12px #0000001a;
-    color-scheme: light;
-  }
+  /* two halves: what you type on the left, the code on its own paper colour on the right */
+  :root { --bg: #f3f4f5; --empty: #fff; --ink: #111213; --muted: #5d6166; --rule: #85898f; --on-ink: #fff; color-scheme: light; }
   @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #121216; --surface: #23232b; --text: #ececf1; --muted: #a0a0ad; --line: #2e2e38;
-      --accent: #f4f4f6; --on-accent: #111114; --field: #74747f; --shadow: 0 2px 12px #0008;
-      color-scheme: dark;
-    }
+    :root { --bg: #111213; --empty: #1a1c1e; --ink: #f3f4f5; --muted: #a2a6ab; --rule: #73777d; --on-ink: #111213; color-scheme: dark; }
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { display: flex; flex-direction: column; min-height: 100svh; margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, 'Segoe UI', sans-serif; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.5 "General Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
   fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
   .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  header { display: flex; align-items: center; gap: 4px; min-height: 56px; padding: 0 12px; border-bottom: 1px solid var(--line); }
-  .brand { flex: none; margin-right: 4px; }
-  .brand img { display: block; width: 28px; height: 28px; }
-  h1 { margin: 0; font-size: 15px; font-weight: 650; white-space: nowrap; }
-  .bar { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--text); font: inherit; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color 0.12s; }
-  .bar:hover { background: var(--surface); }
-  .bar.primary { margin-left: 4px; padding: 0 16px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
-  .bar:disabled { opacity: 0.55; cursor: default; }
-  .spacer { flex: 1; }
+  #f { --pad: clamp(1.25rem, 5vw, 5rem); display: grid; }
+  .edit { display: grid; gap: 2rem; align-content: start; padding: 1rem var(--pad) 2rem; }
+  .home { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; }
+  .home:hover { color: var(--ink); }
+  h1 { margin: 0; font-size: clamp(2rem, 3.4vw, 3.2rem); font-weight: 500; line-height: 1.05; letter-spacing: -0.03em; }
+  .intro { margin: 0.7rem 0 0; color: var(--muted); }
 
-  /* the pill: code type, then the two colours */
-  .tools { position: fixed; z-index: 1; left: 50%; bottom: 16px; translate: -50% 0; display: flex; align-items: center; gap: 4px; padding: 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); box-shadow: var(--shadow); }
-  .types { display: flex; gap: 2px; }
-  .types label { position: relative; display: grid; place-items: center; height: 36px; padding: 0 14px; border-radius: 999px; white-space: nowrap; cursor: pointer; }
-  .types label:hover { background: var(--surface); }
-  .types label:has(:checked) { background: var(--accent); color: var(--on-accent); }
-  .types label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .types { display: flex; gap: clamp(1.1rem, 2vw, 1.8rem); }
+  .types label { position: relative; display: grid; align-items: center; min-height: 44px; color: var(--muted); white-space: nowrap; cursor: pointer; border-bottom: 2px solid transparent; }
+  .types label:hover { color: var(--ink); }
+  .types label:has(:checked) { color: var(--ink); font-weight: 500; border-color: var(--ink); }
+  .types label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
   .types input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-  .tools hr { width: 1px; height: 24px; margin: 0 4px; border: 0; background: var(--line); }
-  .tools input[type=color] { appearance: none; flex: none; width: 36px; height: 36px; padding: 6px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
-  .tools input[type=color]:hover { background: var(--surface); }
+
+  .fields { display: grid; gap: 1.4rem; }
+  .fields label { display: grid; color: var(--muted); font-size: 0.95rem; }
+  .fields input, .fields textarea, .fields select { width: 100%; min-height: 48px; padding: 0.5rem 0; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: transparent; color: var(--ink); font: 400 1.25rem/1.4 "General Sans", system-ui, sans-serif; }
+  .fields option { background: var(--bg); color: var(--ink); }
+  .fields :focus { outline: none; border-color: var(--ink); box-shadow: 0 1px 0 var(--ink); }
+  .fields textarea { field-sizing: content; max-height: 9.5rem; resize: vertical; }
+  .fields [name=text] { font-size: clamp(1.5rem, 2.2vw, 2rem); line-height: 1.3; }
+  ::placeholder { color: var(--muted); opacity: 0.75; }
+
+  .colours { display: flex; gap: 1.8rem; }
+  .colours label { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; cursor: pointer; }
+  .colours input { appearance: none; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
   ::-webkit-color-swatch-wrapper { padding: 0; }
-  ::-webkit-color-swatch { border: 1px solid var(--field); border-radius: 50%; }
-  ::-moz-color-swatch { border: 1px solid var(--field); border-radius: 50%; }
+  ::-webkit-color-swatch { border: 1px solid var(--rule); border-radius: 50%; }
+  ::-moz-color-swatch { border: 1px solid var(--rule); border-radius: 50%; }
 
-  main { flex: 1; display: grid; align-content: center; justify-items: center; gap: 20px; padding: 24px 16px 88px; }
-  .fields { display: grid; gap: 12px; width: 100%; max-width: 360px; }
-  .fields label { display: grid; gap: 6px; color: var(--muted); font-size: 13px; }
-  .fields input, .fields textarea, .fields select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--field); border-radius: 10px; background: var(--surface); color: var(--text); font: 16px/1.4 system-ui, sans-serif; }
-  .fields textarea { height: 68px; resize: vertical; }
+  .code { position: relative; display: grid; place-items: center; min-height: 100vw; background: var(--empty); }
+  .code svg { display: block; width: min(100%, 78svh, 44rem); height: auto; }
+  .code p { position: absolute; margin: 0; padding: 0.4rem 0.8rem; max-width: 26ch; text-align: center; background: var(--empty); }
+  .code .ghost { opacity: 0.07; }
 
-  .out { width: 100%; max-width: 360px; }
-  .code { display: grid; place-items: center; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
-  .code svg { display: block; width: 100%; height: 100%; }
-  .code p { margin: 0; max-width: 24ch; text-align: center; color: var(--muted); }
-  .msg { min-height: 2.8em; margin: 12px 0 0; text-align: center; color: var(--muted); font-size: 13px; }
+  .save { padding: 1.5rem var(--pad) 2rem; }
+  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.6rem; }
+  button { min-height: 52px; padding: 0; border: 0; background: none; color: var(--ink); font: 500 1rem "General Sans", system-ui, sans-serif; cursor: pointer; }
+  button:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+  #png { padding: 0 1.6rem; border-radius: 12px; background: var(--ink); color: var(--on-ink); }
+  button:disabled { opacity: 0.45; text-decoration: none; cursor: default; }
+  .msg { min-height: 1.5em; margin: 0.8rem 0 0; color: var(--muted); }
 
-  @media (max-width: 600px) {
-    header { padding: 0 8px; }
-    h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .home { display: none; }   /* the icon links to the portfolio too */
-    /* like Localboard on a phone: the pill sits under the bar, clear of the keyboard */
-    .tools { position: static; translate: none; align-self: center; margin: 14px 8px 0; }
-    .types label { padding: 0 11px; }
-    main { align-content: start; padding: 18px 16px 24px; }
+  @media (min-width: 860px) {
+    #f { grid-template: 1fr auto / minmax(0, 1fr) minmax(0, 1fr); min-height: 100svh; }
+    .edit { padding-top: 1.6rem; gap: 2.4rem; }
+    .code { grid-area: 1 / 2 / 3 / 3; min-height: 0; }
+    .code svg { position: sticky; top: 11svh; }
+    .save { padding-bottom: 2.4rem; }
   }
 </style>
 </head>
 <body>
-<header>
-  <a class="brand" href="../"><img src="icon.svg" alt="Akash S G, portfolio"></a>
-  <h1>QR code generator</h1>
-  <span class="spacer"></span>
-  <a class="bar home" href="../">Akash S G</a>
-  <button type="button" class="bar" id="copy" disabled>Copy</button>
-  <button type="button" class="bar" id="svg" disabled>SVG</button>
-  <button type="button" class="bar primary" id="png" disabled>Download PNG</button>
-</header>
-
-<form id="f" autocomplete="off" style="display: contents">
-  <div class="tools">
+<form id="f" autocomplete="off">
+  <main class="edit">
+    <a class="home" href="../">Akash S G</a>
+    <div>
+      <h1>QR code generator</h1>
+      <p class="intro">Never expires. Nothing you type leaves your browser.</p>
+    </div>
     <fieldset class="types">
       <legend class="sr">What the code opens</legend>
       <label><input type="radio" name="type" value="link" checked>Link</label>
@@ -99,18 +92,12 @@
       <label><input type="radio" name="type" value="wifi">Wi-Fi</label>
       <label><input type="radio" name="type" value="upi">UPI</label>
     </fieldset>
-    <hr>
-    <input type="color" id="fg" name="fg" value="#111114" aria-label="Code colour" title="Code colour">
-    <input type="color" id="bg" name="bg" value="#ffffff" aria-label="Background colour" title="Background colour">
-  </div>
-
-  <main>
     <div class="fields" data-for="link">
-      <label>Link or any text<textarea name="text" placeholder="yourbusiness.com" autocapitalize="none" spellcheck="false"></textarea></label>
+      <label>Link or any text<textarea rows="1" name="text" placeholder="yourbusiness.com" autocapitalize="none" spellcheck="false"></textarea></label>
     </div>
     <div class="fields" data-for="chat" hidden>
       <label>WhatsApp number, with country code<input name="phone" type="tel" value="+91 "></label>
-      <label>Ready-typed message (optional)<textarea name="hello"></textarea></label>
+      <label>Ready-typed message (optional)<textarea rows="1" name="hello"></textarea></label>
     </div>
     <div class="fields" data-for="wifi" hidden>
       <label>Network name, exactly as shown<input name="ssid" autocapitalize="none" spellcheck="false"></label>
@@ -123,11 +110,22 @@
       <label>Amount in ₹ (optional)<input name="amount" inputmode="decimal"></label>
     </div>
 
-    <section class="out" aria-label="Your QR code">
-      <div class="code" id="code"></div>
-      <p class="msg" id="msg" role="status"></p>
-    </section>
+    <div class="colours">
+      <label><input type="color" id="fg" name="fg" value="#111213">Code</label>
+      <label><input type="color" id="bg" name="bg" value="#ffffff">Background</label>
+    </div>
   </main>
+
+  <div class="code" id="code"></div>
+
+  <section class="save" aria-label="Save your code">
+    <div class="acts">
+      <button type="button" id="png" disabled>Download PNG</button>
+      <button type="button" id="svg" disabled>SVG</button>
+      <button type="button" id="copy" disabled>Copy</button>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+  </section>
 </form>
 <noscript><p>This page needs JavaScript to draw the code.</p></noscript>
 
@@ -191,18 +189,22 @@ function toPng({ qr, size, fg, bg }) {
   return new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('PNG failed')), 'image/png'));
 }
 
+function encode(data, fg, bg) {
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+  const qr = qrcode(0, 'M');
+  qr.addData(data); qr.make();
+  return { qr, size: qr.getModuleCount() + QUIET * 2, fg, bg };
+}
+
 function draw() {
   const v = Object.fromEntries(new FormData(form));
   form.querySelectorAll('[data-for]').forEach(s => s.hidden = s.dataset.for !== v.type);
   $('passField').hidden = v.sec === 'nopass';
   now = null;
-  let { data, ask } = build[v.type](v), warn = 'Never expires. Nothing you type leaves your browser.';
+  let { data, ask } = build[v.type](v), warn = '';
   if (!window.qrcode) ask = 'The QR library did not load. Check your connection and refresh.';
   if (!ask) try {
-    qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
-    const qr = qrcode(0, 'M');
-    qr.addData(data); qr.make();
-    now = { qr, size: qr.getModuleCount() + QUIET * 2, fg: v.fg, bg: v.bg };
+    now = encode(data, v.fg, v.bg);
     const f = lum(v.fg), b = lum(v.bg);
     if (f >= b) warn = 'Many scanners need a dark code on a light background. Swap the colours.';
     else if ((b + 0.05) / (f + 0.05) < 4) warn = 'These colours are too close to scan reliably. Make the code darker.';
@@ -216,8 +218,12 @@ function draw() {
   } else {
     const p = document.createElement('p');
     p.textContent = ask;
-    $('code').replaceChildren(p);
+    $('code').innerHTML = window.qrcode ? toSvg(encode('https://akash-sg.github.io/qr/', 'currentColor', 'none')) : '';   // faint sample behind the hint
+    $('code').firstChild?.setAttribute('class', 'ghost');
+    $('code').firstChild?.setAttribute('aria-hidden', 'true');
+    $('code').append(p);
   }
+  $('code').style.background = now ? now.bg : '';   // the whole half becomes the code's paper
   if ($('msg').textContent !== warn) $('msg').textContent = warn;
   ['png', 'svg', 'copy'].forEach(id => $(id).disabled = !now);
 }
