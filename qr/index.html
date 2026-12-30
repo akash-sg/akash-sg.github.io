@@ -2,140 +2,134 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Free QR code generator — Akash S G</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free QR code generator – no sign-up, never expires</title>
 <meta name="description" content="Make a static QR code for a link, WhatsApp chat, Wi-Fi or UPI payment. Free, no sign-up, never expires. Download as PNG or SVG.">
 <link rel="canonical" href="https://akash-sg.github.io/qr/">
 <meta property="og:title" content="Free QR code generator">
 <meta property="og:description" content="Static QR codes for links, WhatsApp, Wi-Fi and UPI. No sign-up, never expires.">
 <meta property="og:url" content="https://akash-sg.github.io/qr/">
-<meta property="og:image" content="https://akash-sg.github.io/img/og.jpg">
-<meta name="theme-color" content="#0B0B0B">
-<link rel="icon" href="../favicon.png" type="image/png">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
-<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500&display=swap" rel="stylesheet">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
-  /* colours and type copied from ../index.html */
+  /* colours and controls copied from Localboard (src/style.css) so the two tools look alike */
   :root {
-    --bg: #0B0B0B; --panel: #141414; --ink: #E7E1D7; --soft: #8E8A83; --line: #E7E1D71F;
-    --blue: #2F5BFF; --blue-hot: #5A7DFF;
-    --sans: "General Sans", "Helvetica Neue", Arial, sans-serif;
-    --gut: clamp(1rem, 3.4vw, 3rem);
+    --bg: #fff; --surface: #f4f4f8; --text: #1b1b1f; --muted: #6b6b76; --line: #e4e4ec;
+    --accent: #111114; --on-accent: #fff; --field: #8a8a96; --shadow: 0 2px 12px #0000001a;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121216; --surface: #23232b; --text: #ececf1; --muted: #a0a0ad; --line: #2e2e38;
+      --accent: #f4f4f6; --on-accent: #111114; --field: #74747f; --shadow: 0 2px 12px #0008;
+      color-scheme: dark;
+    }
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html { background: var(--bg); color-scheme: dark; -webkit-text-size-adjust: 100%; }
-  body { margin: 0 auto; max-width: 100rem; padding: 0 var(--gut); color: var(--ink); font: 400 1rem/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
-  a { color: inherit; text-decoration: none; }
-  a:hover { color: var(--blue-hot); }
-  ::selection { background: var(--blue); color: #fff; }
-  :focus-visible { outline: 2px solid var(--blue-hot); outline-offset: 3px; }
+  body { display: flex; flex-direction: column; min-height: 100svh; margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, 'Segoe UI', sans-serif; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+  .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  .top, .end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 2rem; font-weight: 500; text-transform: uppercase; }
-  .top a, .end a { display: inline-flex; align-items: center; min-height: 48px; }
-  .top { padding-top: 1rem; }
-  .end { margin-top: clamp(3rem, 7vw, 6rem); padding: 1rem 0 1.6rem; border-top: 1px solid var(--line); align-items: center; }
-  h1 { margin: clamp(1.6rem, 5vw, 4rem) 0 0; font-weight: 500; font-size: clamp(2.9rem, 8vw, 7.8rem); line-height: 0.9; letter-spacing: -0.04em; text-transform: uppercase; }
-  h1 span { white-space: nowrap; }
-  h1 i { display: inline-block; width: 0.15em; height: 0.15em; margin-left: 0.04em; background: var(--blue-hot); }
-  .intro { max-width: 46ch; margin: 1.4rem 0 clamp(2rem, 5vw, 4rem); font-size: clamp(1.1rem, 1.5vw, 1.35rem); line-height: 1.4; color: var(--soft); }
+  header { display: flex; align-items: center; gap: 4px; min-height: 56px; padding: 0 12px; border-bottom: 1px solid var(--line); }
+  .brand { flex: none; margin-right: 4px; }
+  .brand img { display: block; width: 28px; height: 28px; }
+  h1 { margin: 0; font-size: 15px; font-weight: 650; white-space: nowrap; }
+  .bar { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--text); font: inherit; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color 0.12s; }
+  .bar:hover { background: var(--surface); }
+  .bar.primary { margin-left: 4px; padding: 0 16px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .bar:disabled { opacity: 0.55; cursor: default; }
+  .spacer { flex: 1; }
 
-  main { display: grid; gap: 2.4rem; }
-  @media (min-width: 900px) {
-    main { grid-template-columns: 1.1fr 1fr; gap: 4vw; align-items: start; }
-    .out { position: sticky; top: 1.5rem; }
-  }
-
-  form, fieldset { display: grid; gap: 1.3rem; align-content: start; min-width: 0; }
-  fieldset { margin: 0; padding: 0; border: 0; }
-  legend { padding: 0; margin-bottom: 0.45rem; }
-  legend, .field label { font-size: 0.95rem; font-weight: 500; text-transform: uppercase; color: var(--soft); }
-  .field { display: grid; gap: 0.45rem; }
-  .field input:not([type=color]), .field select, .field textarea { width: 100%; min-height: 52px; padding: 0.85rem 0.9rem; font: 500 1.05rem/1.4 var(--sans); color: var(--ink); background: var(--panel); border: 1px solid #77736C; border-radius: 0; }
-  .field textarea { min-height: 8rem; resize: vertical; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-
-  .types { grid-template-columns: repeat(4, 1fr); gap: 0; }
-  .types legend { grid-column: 1 / -1; }
-  .types label { position: relative; display: grid; place-items: center; min-height: 52px; border: 1px solid #77736C; margin-left: -1px; font-weight: 500; text-transform: uppercase; cursor: pointer; }
-  .types label:first-of-type { margin-left: 0; }
+  /* the pill: code type, then the two colours */
+  .tools { position: fixed; z-index: 1; left: 50%; bottom: 16px; translate: -50% 0; display: flex; align-items: center; gap: 4px; padding: 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); box-shadow: var(--shadow); }
+  .types { display: flex; gap: 2px; }
+  .types label { position: relative; display: grid; place-items: center; height: 36px; padding: 0 14px; border-radius: 999px; white-space: nowrap; cursor: pointer; }
+  .types label:hover { background: var(--surface); }
+  .types label:has(:checked) { background: var(--accent); color: var(--on-accent); }
+  .types label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
   .types input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-  .types label:hover { color: var(--blue-hot); }
-  .types label:has(:checked) { background: var(--blue); border-color: var(--blue); color: #fff; }
-  .types label:has(:focus-visible) { outline: 2px solid var(--blue-hot); outline-offset: 3px; z-index: 1; }
-  @media (max-width: 500px) { .types { grid-template-columns: 1fr 1fr; } .types label { margin: 0 0 -1px -1px; } .types label:nth-of-type(odd) { margin-left: 0; } }
-  .field input[type=color] { width: 100%; height: 52px; padding: 4px; background: var(--panel); border: 1px solid #77736C; border-radius: 0; cursor: pointer; }
+  .tools hr { width: 1px; height: 24px; margin: 0 4px; border: 0; background: var(--line); }
+  .tools input[type=color] { appearance: none; flex: none; width: 36px; height: 36px; padding: 6px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+  .tools input[type=color]:hover { background: var(--surface); }
+  ::-webkit-color-swatch-wrapper { padding: 0; }
+  ::-webkit-color-swatch { border: 1px solid var(--field); border-radius: 50%; }
+  ::-moz-color-swatch { border: 1px solid var(--field); border-radius: 50%; }
 
-  .code { display: grid; place-items: center; aspect-ratio: 1; max-width: 32rem; background: var(--panel); border: 1px solid var(--line); }
+  main { flex: 1; display: grid; align-content: center; justify-items: center; gap: 20px; padding: 24px 16px 88px; }
+  .fields { display: grid; gap: 12px; width: 100%; max-width: 360px; }
+  .fields label { display: grid; gap: 6px; color: var(--muted); font-size: 13px; }
+  .fields input, .fields textarea, .fields select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--field); border-radius: 10px; background: var(--surface); color: var(--text); font: 16px/1.4 system-ui, sans-serif; }
+  .fields textarea { height: 68px; resize: vertical; }
+
+  .out { width: 100%; max-width: 360px; }
+  .code { display: grid; place-items: center; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
   .code svg { display: block; width: 100%; height: 100%; }
-  .code p { margin: 0; padding: 2rem; max-width: 26ch; text-align: center; color: var(--soft); }
-  .raw { max-width: 32rem; margin: 0.8rem 0 0; max-height: 4.5em; overflow: auto; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 0.95rem; color: var(--soft); }
-  .msg { max-width: 32rem; min-height: 1.5em; margin: 0.6rem 0; }
-  .acts { display: flex; flex-wrap: wrap; gap: 0.7rem; }
-  .btn { min-height: 52px; padding: 0 1.3rem; border: 1px solid var(--blue); border-radius: 0; background: var(--blue); color: #fff; font: 400 1rem var(--sans); text-transform: uppercase; cursor: pointer; }
-  .btn.line { background: transparent; border-color: #77736C; color: var(--ink); }
-  .btn:hover { background: var(--blue-hot); border-color: var(--blue-hot); color: #fff; }
-  .btn:disabled { background: transparent; border-color: var(--line); color: var(--soft); cursor: not-allowed; }
+  .code p { margin: 0; max-width: 24ch; text-align: center; color: var(--muted); }
+  .msg { min-height: 2.8em; margin: 12px 0 0; text-align: center; color: var(--muted); font-size: 13px; }
+
+  @media (max-width: 600px) {
+    header { padding: 0 8px; }
+    h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .home { display: none; }   /* the icon links to the portfolio too */
+    /* like Localboard on a phone: the pill sits under the bar, clear of the keyboard */
+    .tools { position: static; translate: none; align-self: center; margin: 14px 8px 0; }
+    .types label { padding: 0 11px; }
+    main { align-content: start; padding: 18px 16px 24px; }
+  }
 </style>
 </head>
 <body>
-<header class="top"><a href="../">Akash S G</a></header>
+<header>
+  <a class="brand" href="../"><img src="icon.svg" alt="Akash S G, portfolio"></a>
+  <h1>QR code generator</h1>
+  <span class="spacer"></span>
+  <a class="bar home" href="../">Akash S G</a>
+  <button type="button" class="bar" id="copy" disabled>Copy</button>
+  <button type="button" class="bar" id="svg" disabled>SVG</button>
+  <button type="button" class="bar primary" id="png" disabled>Download PNG</button>
+</header>
 
-<h1>QR code <span>generator<i aria-hidden="true"></i></span></h1>
-<p class="intro">These are static codes: the content is inside the code itself, so it never expires. What you type stays in your browser.</p>
-
-<main>
-  <form id="f" autocomplete="off">
+<form id="f" autocomplete="off" style="display: contents">
+  <div class="tools">
     <fieldset class="types">
-      <legend>What should it open?</legend>
+      <legend class="sr">What the code opens</legend>
       <label><input type="radio" name="type" value="link" checked>Link</label>
       <label><input type="radio" name="type" value="chat">WhatsApp</label>
       <label><input type="radio" name="type" value="wifi">Wi-Fi</label>
       <label><input type="radio" name="type" value="upi">UPI</label>
     </fieldset>
+    <hr>
+    <input type="color" id="fg" name="fg" value="#111114" aria-label="Code colour" title="Code colour">
+    <input type="color" id="bg" name="bg" value="#ffffff" aria-label="Background colour" title="Background colour">
+  </div>
 
-    <fieldset data-for="link" aria-label="Link or text">
-      <div class="field"><label for="text">Link or any text</label><textarea id="text" name="text" placeholder="yourbusiness.com" autocapitalize="none" spellcheck="false"></textarea></div>
-    </fieldset>
-
-    <fieldset data-for="chat" aria-label="WhatsApp chat" hidden>
-      <div class="field"><label for="phone">WhatsApp number, with country code</label><input id="phone" name="phone" type="tel" value="+91 "></div>
-      <div class="field"><label for="hello">Ready-typed message (optional)</label><textarea id="hello" name="hello" placeholder="Hi, I'd like to book a table."></textarea></div>
-    </fieldset>
-
-    <fieldset data-for="wifi" aria-label="Wi-Fi network" hidden>
-      <div class="field"><label for="ssid">Network name, exactly as shown</label><input id="ssid" name="ssid" autocapitalize="none" spellcheck="false"></div>
-      <div class="field"><label for="sec">Security</label><select id="sec" name="sec"><option value="WPA">WPA / WPA2 / WPA3</option><option value="WEP">WEP (old routers)</option><option value="nopass">No password</option></select></div>
-      <div class="field" id="passField"><label for="pass">Wi-Fi password</label><input id="pass" name="pass" autocapitalize="none" spellcheck="false"></div>
-    </fieldset>
-
-    <fieldset data-for="upi" aria-label="UPI payment" hidden>
-      <div class="field"><label for="vpa">UPI ID</label><input id="vpa" name="vpa" inputmode="email" placeholder="name@bank" autocapitalize="none" spellcheck="false"></div>
-      <div class="field"><label for="payee">Payee name</label><input id="payee" name="payee"></div>
-      <div class="field"><label for="amount">Amount in ₹ (optional, blank lets the payer choose)</label><input id="amount" name="amount" inputmode="decimal"></div>
-    </fieldset>
-
-    <div class="two">
-      <div class="field"><label for="fg">Code colour</label><input type="color" id="fg" name="fg" value="#0b0b0b"></div>
-      <div class="field"><label for="bg">Background</label><input type="color" id="bg" name="bg" value="#ffffff"></div>
+  <main>
+    <div class="fields" data-for="link">
+      <label>Link or any text<textarea name="text" placeholder="yourbusiness.com" autocapitalize="none" spellcheck="false"></textarea></label>
     </div>
-  </form>
-
-  <section class="out" aria-label="Your QR code">
-    <div class="code" id="code"></div>
-    <p class="raw" id="raw"></p>
-    <p class="msg" id="msg" role="status"></p>
-    <div class="acts">
-      <button type="button" class="btn" id="png" disabled>Download PNG</button>
-      <button type="button" class="btn line" id="svg" disabled>Download SVG</button>
-      <button type="button" class="btn line" id="copy" disabled>Copy image</button>
+    <div class="fields" data-for="chat" hidden>
+      <label>WhatsApp number, with country code<input name="phone" type="tel" value="+91 "></label>
+      <label>Ready-typed message (optional)<textarea name="hello"></textarea></label>
     </div>
-  </section>
-</main>
+    <div class="fields" data-for="wifi" hidden>
+      <label>Network name, exactly as shown<input name="ssid" autocapitalize="none" spellcheck="false"></label>
+      <label>Security<select name="sec"><option value="WPA">WPA / WPA2 / WPA3</option><option value="WEP">WEP (old routers)</option><option value="nopass">No password</option></select></label>
+      <label id="passField">Wi-Fi password<input name="pass" autocapitalize="none" spellcheck="false"></label>
+    </div>
+    <div class="fields" data-for="upi" hidden>
+      <label>UPI ID<input name="vpa" inputmode="email" placeholder="name@bank" autocapitalize="none" spellcheck="false"></label>
+      <label>Payee name<input name="payee"></label>
+      <label>Amount in ₹ (optional)<input name="amount" inputmode="decimal"></label>
+    </div>
+
+    <section class="out" aria-label="Your QR code">
+      <div class="code" id="code"></div>
+      <p class="msg" id="msg" role="status"></p>
+    </section>
+  </main>
+</form>
 <noscript><p>This page needs JavaScript to draw the code.</p></noscript>
-
-<footer class="end"><span>© Akash S G</span><a href="../#contact">Need a website too?</a></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
 <script>
@@ -202,7 +196,7 @@ function draw() {
   form.querySelectorAll('[data-for]').forEach(s => s.hidden = s.dataset.for !== v.type);
   $('passField').hidden = v.sec === 'nopass';
   now = null;
-  let { data, ask } = build[v.type](v), warn = '';
+  let { data, ask } = build[v.type](v), warn = 'Never expires. Nothing you type leaves your browser.';
   if (!window.qrcode) ask = 'The QR library did not load. Check your connection and refresh.';
   if (!ask) try {
     qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
@@ -224,7 +218,6 @@ function draw() {
     p.textContent = ask;
     $('code').replaceChildren(p);
   }
-  $('raw').textContent = now ? data : '';
   if ($('msg').textContent !== warn) $('msg').textContent = warn;
   ['png', 'svg', 'copy'].forEach(id => $(id).disabled = !now);
 }
