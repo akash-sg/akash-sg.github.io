@@ -26,9 +26,7 @@
   .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   #f { --pad: clamp(1.25rem, 5vw, 5rem); display: grid; }
-  .edit { display: grid; gap: 2rem; align-content: start; padding: 1rem var(--pad) 2rem; }
-  .home { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; }
-  .home:hover { color: var(--ink); }
+  .edit { display: grid; gap: 2rem; align-content: start; padding: 2.5rem var(--pad) 2rem; }
   h1 { margin: 0; font-size: clamp(2rem, 3.4vw, 3.2rem); font-weight: 500; line-height: 1.05; letter-spacing: -0.03em; }
   .intro { margin: 0.7rem 0 0; color: var(--muted); }
 
@@ -70,7 +68,7 @@
 
   @media (min-width: 860px) {
     #f { grid-template: 1fr auto / minmax(0, 1fr) minmax(0, 1fr); min-height: 100svh; }
-    .edit { padding-top: 1.6rem; gap: 2.4rem; }
+    .edit { padding-top: clamp(2.5rem, 9svh, 5rem); gap: 2.4rem; }
     .code { grid-area: 1 / 2 / 3 / 3; min-height: 0; }
     .code svg { position: sticky; top: 11svh; }
     .save { padding-bottom: 2.4rem; }
@@ -80,7 +78,6 @@
 <body>
 <form id="f" autocomplete="off">
   <main class="edit">
-    <a class="home" href="../">Akash S G</a>
     <div>
       <h1>QR code generator</h1>
       <p class="intro">Never expires. Nothing you type leaves your browser.</p>
