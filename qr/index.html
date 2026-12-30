@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free QR code generator – no sign-up, never expires</title>
+<meta name="description" content="Make a static QR code for a link, WhatsApp chat, Wi-Fi or UPI payment. Free, no sign-up, never expires. Download as PNG or SVG.">
+<link rel="canonical" href="https://akash-sg.github.io/qr/">
+<meta property="og:title" content="Free QR code generator">
+<meta property="og:description" content="Static QR codes for links, WhatsApp, Wi-Fi and UPI. No sign-up, never expires.">
+<meta property="og:url" content="https://akash-sg.github.io/qr/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  /* colours and controls copied from Localboard (src/style.css) so the two tools look alike */
+  :root {
+    --bg: #fff; --surface: #f4f4f8; --text: #1b1b1f; --muted: #6b6b76; --line: #e4e4ec;
+    --accent: #111114; --on-accent: #fff; --field: #8a8a96; --shadow: 0 2px 12px #0000001a;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121216; --surface: #23232b; --text: #ececf1; --muted: #a0a0ad; --line: #2e2e38;
+      --accent: #f4f4f6; --on-accent: #111114; --field: #74747f; --shadow: 0 2px 12px #0008;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { display: flex; flex-direction: column; min-height: 100svh; margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, 'Segoe UI', sans-serif; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+  .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  header { display: flex; align-items: center; gap: 4px; min-height: 56px; padding: 0 12px; border-bottom: 1px solid var(--line); }
+  .brand { flex: none; margin-right: 4px; }
+  .brand img { display: block; width: 28px; height: 28px; }
+  h1 { margin: 0; font-size: 15px; font-weight: 650; white-space: nowrap; }
+  .bar { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--text); font: inherit; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color 0.12s; }
+  .bar:hover { background: var(--surface); }
+  .bar.primary { margin-left: 4px; padding: 0 16px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .bar:disabled { opacity: 0.55; cursor: default; }
+  .spacer { flex: 1; }
+
+  /* the pill: code type, then the two colours */
+  .tools { position: fixed; z-index: 1; left: 50%; bottom: 16px; translate: -50% 0; display: flex; align-items: center; gap: 4px; padding: 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); box-shadow: var(--shadow); }
+  .types { display: flex; gap: 2px; }
+  .types label { position: relative; display: grid; place-items: center; height: 36px; padding: 0 14px; border-radius: 999px; white-space: nowrap; cursor: pointer; }
+  .types label:hover { background: var(--surface); }
+  .types label:has(:checked) { background: var(--accent); color: var(--on-accent); }
+  .types label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .types input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .tools hr { width: 1px; height: 24px; margin: 0 4px; border: 0; background: var(--line); }
+  .tools input[type=color] { appearance: none; flex: none; width: 36px; height: 36px; padding: 6px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+  .tools input[type=color]:hover { background: var(--surface); }
+  ::-webkit-color-swatch-wrapper { padding: 0; }
+  ::-webkit-color-swatch { border: 1px solid var(--field); border-radius: 50%; }
+  ::-moz-color-swatch { border: 1px solid var(--field); border-radius: 50%; }
+
+  main { flex: 1; display: grid; align-content: center; justify-items: center; gap: 20px; padding: 24px 16px 88px; }
+  .fields { display: grid; gap: 12px; width: 100%; max-width: 360px; }
+  .fields label { display: grid; gap: 6px; color: var(--muted); font-size: 13px; }
+  .fields input, .fields textarea, .fields select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--field); border-radius: 10px; background: var(--surface); color: var(--text); font: 16px/1.4 system-ui, sans-serif; }
+  .fields textarea { height: 68px; resize: vertical; }
+
+  .out { width: 100%; max-width: 360px; }
+  .code { display: grid; place-items: center; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .code svg { display: block; width: 100%; height: 100%; }
+  .code p { margin: 0; max-width: 24ch; text-align: center; color: var(--muted); }
+  .msg { min-height: 2.8em; margin: 12px 0 0; text-align: center; color: var(--muted); font-size: 13px; }
+
+  @media (max-width: 600px) {
+    header { padding: 0 8px; }
+    h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .home { display: none; }   /* the icon links to the portfolio too */
+    /* like Localboard on a phone: the pill sits under the bar, clear of the keyboard */
+    .tools { position: static; translate: none; align-self: center; margin: 14px 8px 0; }
+    .types label { padding: 0 11px; }
+    main { align-content: start; padding: 18px 16px 24px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="../"><img src="icon.svg" alt="Akash S G, portfolio"></a>
+  <h1>QR code generator</h1>
+  <span class="spacer"></span>
+  <a class="bar home" href="../">Akash S G</a>
+  <button type="button" class="bar" id="copy" disabled>Copy</button>
+  <button type="button" class="bar" id="svg" disabled>SVG</button>
+  <button type="button" class="bar primary" id="png" disabled>Download PNG</button>
+</header>
+
+<form id="f" autocomplete="off" style="display: contents">
+  <div class="tools">
+    <fieldset class="types">
+      <legend class="sr">What the code opens</legend>
+      <label><input type="radio" name="type" value="link" checked>Link</label>
+      <label><input type="radio" name="type" value="chat">WhatsApp</label>
+      <label><input type="radio" name="type" value="wifi">Wi-Fi</label>
+      <label><input type="radio" name="type" value="upi">UPI</label>
+    </fieldset>
+    <hr>
+    <input type="color" id="fg" name="fg" value="#111114" aria-label="Code colour" title="Code colour">
+    <input type="color" id="bg" name="bg" value="#ffffff" aria-label="Background colour" title="Background colour">
+  </div>
+
+  <main>
+    <div class="fields" data-for="link">
+      <label>Link or any text<textarea name="text" placeholder="yourbusiness.com" autocapitalize="none" spellcheck="false"></textarea></label>
+    </div>
+    <div class="fields" data-for="chat" hidden>
+      <label>WhatsApp number, with country code<input name="phone" type="tel" value="+91 "></label>
+      <label>Ready-typed message (optional)<textarea name="hello"></textarea></label>
+    </div>
+    <div class="fields" data-for="wifi" hidden>
+      <label>Network name, exactly as shown<input name="ssid" autocapitalize="none" spellcheck="false"></label>
+      <label>Security<select name="sec"><option value="WPA">WPA / WPA2 / WPA3</option><option value="WEP">WEP (old routers)</option><option value="nopass">No password</option></select></label>
+      <label id="passField">Wi-Fi password<input name="pass" autocapitalize="none" spellcheck="false"></label>
+    </div>
+    <div class="fields" data-for="upi" hidden>
+      <label>UPI ID<input name="vpa" inputmode="email" placeholder="name@bank" autocapitalize="none" spellcheck="false"></label>
+      <label>Payee name<input name="payee"></label>
+      <label>Amount in ₹ (optional)<input name="amount" inputmode="decimal"></label>
+    </div>
+
+    <section class="out" aria-label="Your QR code">
+      <div class="code" id="code"></div>
+      <p class="msg" id="msg" role="status"></p>
+    </section>
+  </main>
+</form>
+<noscript><p>This page needs JavaScript to draw the code.</p></noscript>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
+<script>
+const $ = id => document.getElementById(id), form = $('f');
+
+// Each type returns { data } to encode, or { ask } saying what is still missing.
+const build = {
+  link({ text }) {
+    const t = text.trim();
+    if (!t) return { ask: 'Type a link or some text and the code appears here.' };
+    // a bare domain gets https://, otherwise phones treat it as plain text
+    return { data: /^([a-z\d-]+\.)+[a-z]{2,}([/?#:]\S*)?$/i.test(t) ? 'https://' + t : t };
+  },
+  chat({ phone, hello }) {
+    const n = phone.replace(/\D/g, '').replace(/^00/, '');
+    if (n.length < 8 || n.length > 15) return { ask: 'Enter the full WhatsApp number, starting with the country code.' };
+    return { data: 'https://wa.me/' + n + (hello.trim() ? '?text=' + encodeURIComponent(hello.trim()) : '') };
+  },
+  wifi({ ssid, sec, pass }) {
+    const esc = s => s.replace(/([\\;,:"])/g, '\\$1');
+    if (!ssid) return { ask: 'Enter the network name.' };
+    if (sec === 'nopass') return { data: `WIFI:T:nopass;S:${esc(ssid)};;` };
+    if (!pass) return { ask: 'Enter the Wi-Fi password.' };
+    return { data: `WIFI:T:${sec};S:${esc(ssid)};P:${esc(pass)};;` };
+  },
+  upi({ vpa, payee, amount }) {
+    const id = vpa.trim(), a = amount.trim();
+    if (!/^[\w.-]+@[a-z\d.-]+$/i.test(id)) return { ask: 'Enter a UPI ID like name@bank.' };
+    if (!payee.trim()) return { ask: 'Enter the payee name.' };
+    if (a && !(/^\d+(\.\d{1,2})?$/.test(a) && +a > 0)) return { ask: 'Enter the amount as a number, like 250 or 99.50.' };
+    return { data: `upi://pay?pa=${id}&pn=${encodeURIComponent(payee.trim())}${a ? '&am=' + (+a).toFixed(2) : ''}&cu=INR` };
+  },
+};
+
+// relative luminance (WCAG)
+const lum = hex => [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16) / 255)
+  .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+  .reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+
+const QUIET = 4;   // blank margin the QR standard asks for, in modules
+let now = null;    // { qr, size, fg, bg } currently on screen
+
+function toSvg({ qr, size, fg, bg }) {
+  let d = '';
+  for (let r = 0; r < qr.getModuleCount(); r++)
+    for (let c = 0; c < qr.getModuleCount(); c++)
+      if (qr.isDark(r, c)) d += `M${c + QUIET} ${r + QUIET}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="1024" height="1024" shape-rendering="crispEdges"><path fill="${bg}" d="M0 0h${size}v${size}H0z"/><path fill="${fg}" d="${d}"/></svg>`;
+}
+
+function toPng({ qr, size, fg, bg }) {
+  const px = Math.ceil(1200 / size), cv = document.createElement('canvas'), x = cv.getContext('2d');   // whole pixels per module = sharp edges
+  cv.width = cv.height = size * px;
+  x.fillStyle = bg; x.fillRect(0, 0, cv.width, cv.width);
+  x.fillStyle = fg;
+  for (let r = 0; r < qr.getModuleCount(); r++)
+    for (let c = 0; c < qr.getModuleCount(); c++)
+      if (qr.isDark(r, c)) x.fillRect((c + QUIET) * px, (r + QUIET) * px, px, px);
+  return new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('PNG failed')), 'image/png'));
+}
+
+function draw() {
+  const v = Object.fromEntries(new FormData(form));
+  form.querySelectorAll('[data-for]').forEach(s => s.hidden = s.dataset.for !== v.type);
+  $('passField').hidden = v.sec === 'nopass';
+  now = null;
+  let { data, ask } = build[v.type](v), warn = 'Never expires. Nothing you type leaves your browser.';
+  if (!window.qrcode) ask = 'The QR library did not load. Check your connection and refresh.';
+  if (!ask) try {
+    qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+    const qr = qrcode(0, 'M');
+    qr.addData(data); qr.make();
+    now = { qr, size: qr.getModuleCount() + QUIET * 2, fg: v.fg, bg: v.bg };
+    const f = lum(v.fg), b = lum(v.bg);
+    if (f >= b) warn = 'Many scanners need a dark code on a light background. Swap the colours.';
+    else if ((b + 0.05) / (f + 0.05) < 4) warn = 'These colours are too close to scan reliably. Make the code darker.';
+    else if (now.size > 85) warn = 'This is a dense code. Print it large, or shorten the text.';
+  } catch { ask = 'That is too long for one QR code. Shorten it.'; }
+
+  if (now) {
+    $('code').innerHTML = toSvg(now);   // only numbers and colour-picker hex values go in
+    $('code').firstChild.setAttribute('role', 'img');
+    $('code').firstChild.setAttribute('aria-label', 'QR code');
+  } else {
+    const p = document.createElement('p');
+    p.textContent = ask;
+    $('code').replaceChildren(p);
+  }
+  if ($('msg').textContent !== warn) $('msg').textContent = warn;
+  ['png', 'svg', 'copy'].forEach(id => $(id).disabled = !now);
+}
+
+function save(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+form.addEventListener('input', draw);
+form.addEventListener('submit', e => e.preventDefault());
+$('svg').onclick = () => save(new Blob([toSvg(now)], { type: 'image/svg+xml' }), 'qr-code.svg');
+$('png').onclick = async () => save(await toPng(now), 'qr-code.png');
+$('copy').hidden = !(window.ClipboardItem && navigator.clipboard?.write);
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': toPng(now) })]);
+    $('msg').textContent = 'Copied.';
+  } catch { $('msg').textContent = 'Copying was blocked. Use Download PNG.'; }
+};
+draw();
+
+// self-check: silent unless the formats break
+console.assert(build.link({ text: 'a.com/x' }).data === 'https://a.com/x' && build.link({ text: 'hi there' }).data === 'hi there', 'link');
+console.assert(build.wifi({ ssid: 'a;b', sec: 'WPA', pass: 'p\\"' }).data === 'WIFI:T:WPA;S:a\\;b;P:p\\\\\\";;', 'wifi');
+console.assert(build.upi({ vpa: 'a@b', payee: 'A B', amount: '99.5' }).data === 'upi://pay?pa=a@b&pn=A%20B&am=99.50&cu=INR', 'upi');
+</script>
+<script data-goatcounter="https://akash-sg.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
